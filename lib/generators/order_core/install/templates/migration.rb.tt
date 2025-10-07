@@ -1,0 +1,92 @@
+class CreateOrderCoreTables < ActiveRecord::Migration[7.0]
+  def change
+
+    create_table :order_core_orders do |t|
+      t.references :customer, polymorphic: true, index: true
+      t.references :store, polymorphic: true, index: true
+      t.references :parent, index: true
+      t.references :tenant, index: true
+
+      t.string :name
+      t.text :description
+      t.string :state
+      t.string :customer_identification
+      t.string :number, limit: 64, null: false, index: true
+
+      t.text :instructions
+      t.string :channel
+      t.string :platform
+      t.string :token
+
+      t.string :currency
+      t.boolean :fixed_total_item_amount, default: true
+      t.decimal :total_item_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_children_item_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_discount_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_exclusive_tax_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_inclusive_tax_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_tax_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_amount, precision: 10, scale: 2, default: 0
+
+      t.integer :children_count
+      t.integer :line_items_count
+      t.jsonb :data
+      t.string :order_type
+
+      t.string :type
+      t.datetime :deleted_at
+      t.timestamps
+    end
+
+    create_table :order_core_order_hierarchies, id: false do |t|
+      t.integer :ancestor_id, null: false
+      t.integer :descendant_id, null: false
+      t.integer :generations, null: false
+    end
+
+    create_table :order_core_line_items do |t|
+      t.references :order, index: true
+      t.references :item, polymorphic: true
+      t.references :store, polymorphic: true, index: true
+      t.references :parent, index: true
+      t.references :tenant, index: true
+
+      t.string :number, limit: 64, null: false, index: true
+      t.string :state
+
+      t.text :instructions
+      t.string :channel
+      t.string :platform
+      t.string :token
+
+      t.string :quantity_unit
+      t.decimal :quantity
+      t.decimal :price, precision: 10, scale: 2
+      t.boolean :fixed_price, default: true
+
+      t.string :currency
+      t.boolean :fixed_total_item_amount, default: true
+      t.decimal :total_item_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_children_item_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_discount_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_exclusive_tax_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_inclusive_tax_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_tax_amount, precision: 10, scale: 2, default: 0
+      t.decimal :total_amount, precision: 10, scale: 2, default: 0
+
+      t.integer :children_count
+      t.jsonb :data
+
+      t.string :type
+      t.datetime :deleted_at
+      t.timestamps
+    end
+
+    create_table :order_core_line_item_hierarchies, id: false do |t|
+      t.integer :ancestor_id, null: false
+      t.integer :descendant_id, null: false
+      t.integer :generations, null: false
+    end
+
+  end
+end
